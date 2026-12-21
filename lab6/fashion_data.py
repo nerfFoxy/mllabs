@@ -1,17 +1,27 @@
-"""Загрузка набора Fashion-MNIST через Keras.
+"""Fashion-MNIST из локальных файлов NPZ.
 
-Файлы (формат IDX, сжатые gzip) взяты из официального репозитория
-https://github.com/zalandoresearch/fashion-mnist (папка data/fashion).
+Источник: https://github.com/zalandoresearch/fashion-mnist
 """
-from tensorflow import keras
+
+from pathlib import Path
+
 import numpy as np
 
+DATA = Path(__file__).resolve().parent / "data"
 CLASS_NAMES = ['футболка/топ', 'брюки', 'свитер', 'платье', 'пальто',
                'сандалии', 'рубашка', 'кроссовки', 'сумка', 'ботинки']
 
 
+def read_part(name):
+    with np.load(DATA / name, allow_pickle=False) as data:
+        return data["images"], data["labels"]
+
+
 def load_fashion_mnist():
-    return keras.datasets.fashion_mnist.load_data()
+    x1, y1 = read_part("train_1.npz")
+    x2, y2 = read_part("train_2.npz")
+    train = np.concatenate((x1, x2)), np.concatenate((y1, y2))
+    return train, read_part("test.npz")
 
 
 def prepare(x):
